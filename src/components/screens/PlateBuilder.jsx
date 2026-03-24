@@ -27,6 +27,10 @@ export function PlateBuilder({ onNavigate }) {
   const totals = getBuildTotals();
   const activeItems = tabs.find(t => t.id === activeTab)?.items || [];
 
+  const selectedInTab = currentBuild.items.filter(i =>
+    tabs.find(t => t.id === activeTab)?.items.some(item => item.id === i.item.id)
+  ).length;
+
   const handleAddToCart = () => {
     addBuildToCart();
     onNavigate('cart');
@@ -44,85 +48,86 @@ export function PlateBuilder({ onNavigate }) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-32">
+    <div className="min-h-screen bg-[#F0F0F0] pb-36">
       {/* Header */}
-      <div className="bg-white px-5 pt-12 pb-4 sticky top-0 z-20 shadow-sm">
-        <div className="flex items-center justify-between">
-          <button onClick={handleBack} className="p-2 -ml-2">
-            <span className="text-2xl">←</span>
+      <div className="bg-white px-5 pt-12 pb-0 sticky top-0 z-20 shadow-sm">
+        <div className="flex items-center justify-between pb-3">
+          <button onClick={handleBack} className="p-2 -ml-2 active:scale-90 transition-transform">
+            <svg className="w-6 h-6 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
           </button>
-          
-          <div className="flex items-center gap-2">
-            <h1 className="font-bold text-lg">Custom Plate</h1>
-            <button className="text-gray-400">✏️</button>
+
+          <div className="text-center">
+            <h1 className="font-bold text-base text-gray-900">Custom Plate</h1>
+            {currentBuild.items.length > 0 && (
+              <p className="text-xs text-gray-400 mt-0.5">{currentBuild.items.length} ingredient{currentBuild.items.length !== 1 ? 's' : ''} selected</p>
+            )}
           </div>
 
-          <button className="p-2 -mr-2">
-            <span className="text-xl">⚙️</span>
-          </button>
-        </div>
-
-        {/* Unit Toggle */}
-        <div className="flex justify-center mt-3">
-          <div className="flex items-center bg-gray-100 rounded-full p-1">
+          {/* Unit Toggle */}
+          <div className="flex items-center bg-gray-100 rounded-full p-0.5">
             <button
               onClick={() => setUnit('grams')}
-              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
-                unit === 'grams' ? 'bg-black text-white' : 'text-gray-600'
+              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
+                unit === 'grams' ? 'bg-black text-white' : 'text-gray-500'
               }`}
             >
-              grams
+              g
             </button>
             <button
               onClick={() => setUnit('ounces')}
-              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
-                unit === 'ounces' ? 'bg-black text-white' : 'text-gray-600'
+              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
+                unit === 'ounces' ? 'bg-black text-white' : 'text-gray-500'
               }`}
             >
-              ounces
+              oz
             </button>
           </div>
         </div>
 
         {/* Category Tabs */}
-        <div className="flex gap-1 mt-4 overflow-x-auto -mx-5 px-5">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 text-sm font-medium whitespace-nowrap border-b-2 transition-all ${
-                activeTab === tab.id
-                  ? 'border-black text-black'
-                  : 'border-transparent text-gray-500'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+        <div className="flex overflow-x-auto -mx-5 px-5 border-t border-gray-100">
+          {tabs.map((tab) => {
+            const count = currentBuild.items.filter(i =>
+              tab.items.some(item => item.id === i.item.id)
+            ).length;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-all flex items-center gap-1.5 ${
+                  activeTab === tab.id
+                    ? 'border-coral text-coral'
+                    : 'border-transparent text-gray-400'
+                }`}
+              >
+                {tab.label}
+                {count > 0 && (
+                  <span className={`text-xs rounded-full w-4 h-4 flex items-center justify-center ${
+                    activeTab === tab.id ? 'bg-coral text-white' : 'bg-gray-200 text-gray-500'
+                  }`}>
+                    {count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Section Header */}
-      <div className="px-5 py-4">
+      <div className="px-4 py-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <h2 className="font-semibold text-lg capitalize">{activeTab}</h2>
-            <button className="text-gray-400 text-sm">ⓘ</button>
-          </div>
-          <span className="text-sm text-gray-500">
-            {currentBuild.items.filter(i => 
-              tabs.find(t => t.id === activeTab)?.items.some(item => item.id === i.item.id)
-            ).length} selected
+          <h2 className="font-bold text-sm text-gray-900 capitalize">{activeTab}</h2>
+          <span className="text-xs text-gray-400">
+            {selectedInTab > 0 ? `${selectedInTab} selected` : 'Tap to select'}
           </span>
         </div>
-        
-        {activeTab === 'protein' && (
-          <p className="text-sm text-gray-500 mt-1">Select Your Ingredients</p>
-        )}
       </div>
 
       {/* Ingredients List */}
-      <div className="px-5">
+      <div className="px-4 pb-4">
         <IngredientList
           items={activeItems}
           selectedItems={currentBuild.items}
@@ -132,49 +137,39 @@ export function PlateBuilder({ onNavigate }) {
         />
       </div>
 
-      {/* Sticky Footer with Macros */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-5 py-4 safe-bottom">
-        {/* Macro Tracker */}
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-4 text-sm">
-            <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-red-500" />
-              <span className="text-gray-500">PROTEIN</span>
-              <span className="font-semibold">{totals.protein}g</span>
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-orange-400" />
-              <span className="text-gray-500">FATS</span>
-              <span className="font-semibold">{totals.fats}g</span>
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-pink-500" />
-              <span className="text-gray-500">CARBS</span>
-              <span className="font-semibold">{totals.carbs}g</span>
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-gray-300" />
-              <span className="text-gray-500">FIBER</span>
-              <span className="font-semibold">{totals.fiber}g</span>
-            </span>
-          </div>
-          <span className="bg-coral text-white px-3 py-1 rounded-full text-sm font-bold">
-            {totals.calories} cal
-          </span>
+      {/* Sticky Footer */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 px-4 py-4 safe-bottom shadow-[0_-4px_24px_rgba(0,0,0,0.06)] z-30">
+        {/* Live macro tracker */}
+        <div className="grid grid-cols-4 gap-2 mb-3">
+          {[
+            { label: 'Protein', value: totals.protein, unit: 'g', color: 'text-red-500', bg: 'bg-red-50' },
+            { label: 'Fats', value: totals.fats, unit: 'g', color: 'text-orange-400', bg: 'bg-orange-50' },
+            { label: 'Carbs', value: totals.carbs, unit: 'g', color: 'text-pink-500', bg: 'bg-pink-50' },
+            { label: 'Fiber', value: totals.fiber, unit: 'g', color: 'text-gray-400', bg: 'bg-gray-50' },
+          ].map(({ label, value, unit: u, color, bg }) => (
+            <div key={label} className={`${bg} rounded-xl py-1.5 text-center`}>
+              <div className={`text-sm font-bold ${color}`}>{value}{u}</div>
+              <div className="text-[9px] text-gray-400 uppercase mt-0.5">{label}</div>
+            </div>
+          ))}
         </div>
 
-        {/* Add to Cart Button */}
         <button
           onClick={handleAddToCart}
           disabled={currentBuild.items.length === 0}
-          className={`w-full py-4 rounded-full font-bold text-lg flex items-center justify-between px-6 transition-all ${
+          className={`w-full py-4 rounded-full font-bold text-base flex items-center justify-between px-6 transition-all ${
             currentBuild.items.length > 0
-              ? 'bg-black text-white'
-              : 'bg-gray-200 text-gray-400'
+              ? 'bg-black text-white active:scale-[0.98]'
+              : 'bg-gray-100 text-gray-400 cursor-default'
           }`}
         >
-          <span>Add To Cart</span>
-          <span>${totals.price.toFixed(2)}</span>
+          <div className="flex items-center gap-2">
+            <span>Add to Cart</span>
+            {currentBuild.items.length > 0 && (
+              <span className="bg-white/20 text-xs px-2 py-0.5 rounded-full">{totals.calories} cal</span>
+            )}
+          </div>
+          <span>{currentBuild.items.length > 0 ? `$${totals.price.toFixed(2)}` : '—'}</span>
         </button>
       </div>
     </div>
