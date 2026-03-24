@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --color-coral: #FF6B4A;
+  --color-coral-dark: #E55A3A;
+  --color-lyfe-green: #4CAF50;
+  --color-lyfe-black: #1A1A1A;
+}
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #F5F5F5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer components {
+  .gram-slider {
+    @apply flex items-center gap-1 bg-gray-100 rounded-full p-1;
+  }
+
+  .gram-option {
+    @apply px-3 py-1 rounded-full text-sm font-medium transition-all;
+  }
+
+  .gram-option.active {
+    @apply bg-coral text-white;
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 16px);
+  }
+}
+
+@layer utilities {
+  .macro-protein { color: #E53935; }
+  .macro-fats { color: #FB8C00; }
+  .macro-carbs { color: #E91E63; }
+  .macro-fiber { color: #9E9E9E; }
+
+  .badge-gf { @apply bg-orange-500 text-white; }
+  .badge-v { @apply bg-black text-white; }
+  .badge-vg { @apply bg-green-500 text-white; }
+  .badge-p { @apply border border-gray-400 text-gray-600 bg-white; }
+  .badge-nso { @apply bg-emerald-600 text-white; }
+}
